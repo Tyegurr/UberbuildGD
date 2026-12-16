@@ -13,7 +13,8 @@
 	"description": "new editor mod hit the index smh",
 	"dependencies": {
 		"geode.node-ids": ">=v1.23.3",
-		"alphalaneous.editortab_api": ">=3.0.3"
+		"alphalaneous.editortab_api": ">=3.0.3",
+		"alphalaneous.alphas-ui-pack": ">=1.5.0-beta.5"
 	},
 	"resources": {
 		"spritesheets": {
