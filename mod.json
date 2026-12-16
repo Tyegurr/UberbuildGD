@@ -1,5 +1,5 @@
 {
-	"geode": "6.0.0-alpha.1",
+	"geode": "6.1.0",
 	"gd": {
 		"win": "2.2091",
 		"android": "2.2091",
@@ -12,6 +12,11 @@
 	"developer": "Tyegurr",
 	"description": "new editor mod hit the index smh",
 	"dependencies": {
-		"geode.node-ids": ">=v1.23.3"
+		"geode.node-ids": ">=v1.23.3",
+		"alphalaneous.editortab_api": ">=3.0.3"
+	},
+	"resources": {
+		"spritesheets": {
+		}
 	}
 }
