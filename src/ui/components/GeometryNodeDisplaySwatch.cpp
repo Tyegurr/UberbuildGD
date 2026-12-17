@@ -68,3 +68,11 @@ bool GeometryNodeDisplaySwatch::init(const GeometryNode& gNode) {
 
     return true;
 }
+
+void GeometryNodeDisplaySwatch::setOpacity(GLubyte val) {
+    m_bgSprite->setOpacity(val);
+    m_label->setOpacity(val);
+}
+GLubyte GeometryNodeDisplaySwatch::getOpacity() {
+    return (m_bgSprite->getOpacity() + m_label->getOpacity()) / 2.f;
+}

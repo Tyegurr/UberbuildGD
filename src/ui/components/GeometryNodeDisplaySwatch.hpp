@@ -17,5 +17,8 @@ namespace ub {
         static GeometryNodeDisplaySwatch* create(const GeometryNode& gNode);
         bool init(geode::ZStringView title);
         bool init(const GeometryNode& gNode);
+
+        void setOpacity(GLubyte val);
+        GLubyte getOpacity();
     };
 }

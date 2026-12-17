@@ -86,7 +86,7 @@ class $modify(UBEditorUI, EditorUI) {
         {
             alpha::ui::AdvancedScrollLayer* scrollLayer = makeScrollLayerForGNTab(allTabNode);
 
-            NodeSwatchContainer* nscon = NodeSwatchContainer::create();
+            NodeSwatchContainer* nscon = NodeSwatchContainer::create(scrollLayer);
             nscon->setPosition({ 0.f, 0.f });
             nscon->setContentHeight(scrollLayer->getContentHeight());
             nscon->setContentWidth(0.f);
@@ -104,8 +104,15 @@ class $modify(UBEditorUI, EditorUI) {
         {
             alpha::ui::AdvancedScrollLayer* scrollLayer = makeScrollLayerForGNTab(presetsTabNode);
 
-            NodeSwatchContainer* nscon = NodeSwatchContainer::create();
+            NodeSwatchContainer* nscon = NodeSwatchContainer::create(scrollLayer);
+            nscon->setPosition({ 0.f, 0.f });
+            nscon->setContentHeight(scrollLayer->getContentHeight());
+            nscon->setContentWidth(0.f);
+
             nscon->addDummySwatch();
+
+            scrollLayer->addChild(nscon);
+            scrollLayer->getContentLayer()->setContentWidth(nscon->getContentWidth());
         }
 
         alpha::editor_tabs::Tab* allTab = geoNodesMode->createTab("all-nodes"_spr, allTabNode, CCSprite::createWithSpriteFrameName("plushies_001.png"));
