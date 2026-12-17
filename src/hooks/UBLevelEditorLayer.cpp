@@ -59,3 +59,6 @@ void UBLevelEditorLayer::moveGeoNodeGhost(const CCPoint& position) {
 
     fields->m_tempGeoNodeGhost->setPosition(position);
 }
+
+void UBLevelEditorLayer::placeDownGeometryNode(const CCPoint& position, const GeometryNode& gNode) {
+}

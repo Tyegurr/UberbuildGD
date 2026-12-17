@@ -8,7 +8,7 @@ namespace ub {
         {
             "array", // m_id
             "Array", // m_displayName
-            "instantiation", // m_category,
+            GNODE_CAT_TYPE_OBJECTS, // m_category,
             {
                 {
                     GNODE_VALUE_TYPE_OBJECT_REFERENCE_OR_GROUP_ID, // m_type

@@ -69,6 +69,7 @@ class $modify(UBEditorUI, EditorUI) {
         scrollLayer->setPosition({ targetedSize.width / -2.f, -34.f });
         scrollLayer->setHorizontalScroll(true);
         scrollLayer->setVerticalScroll(false);
+        scrollLayer->setHorizontalScrollWheel(true);
         tabNode->addChild(scrollLayer);
 
         alpha::ui::AdvancedScrollBar* scrollBar = alpha::ui::AdvancedScrollBar::create(scrollLayer, alpha::ui::ScrollOrientation::Horizontal);

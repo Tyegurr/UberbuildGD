@@ -23,16 +23,19 @@ namespace ub {
 
     class NodeSwatchContainer : public CCMenu {
     private:
-        const float m_kPadding = 0.f;
+        const float m_kPadding = 0.75f;
         bool m_justCreated = true;
-        float m_lastXPutPos = 0.f;
-        float m_lastYPutPos = 0.f;
+        float m_lastXPutPos = m_kPadding;
+        float m_lastYPutPos = m_kPadding;
         alpha::ui::AdvancedScrollLayer* m_parentScrolllayer;
         bool m_bDraggingSwatch = false;
         GeometryNodeDisplaySwatch* m_pCurrentSwatchDragging = nullptr;
         CCPoint m_currentSwatchOGPos;
         CCPoint m_currentSwatchTargetPos;
         CCPoint m_ghostDragPos;
+        CCPoint m_currentSwatchVelocity;
+        std::vector<float> m_swatchesNormalTimes{};
+        std::vector<GeometryNodeDisplaySwatch*> m_swatchesReturningToNormal{};
         NSCDragNDropTouchCatcher* m_pCurrentTouchCatcher;
         bool m_bFingeringLEL;
 

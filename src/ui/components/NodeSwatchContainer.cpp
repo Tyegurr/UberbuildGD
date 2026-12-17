@@ -79,7 +79,7 @@ void NodeSwatchContainer::addDummySwatch() {
     float dSwatchEndBoundY = m_lastYPutPos + dSwatch->getContentHeight();
 
     if (dSwatchEndBoundY > getContentHeight()) {
-        m_lastYPutPos = 0.f;
+        m_lastYPutPos = m_kPadding;
         m_lastXPutPos += dSwatch->getContentWidth();
         setContentWidth(getContentWidth() + dSwatch->getContentWidth());
     }
@@ -87,7 +87,7 @@ void NodeSwatchContainer::addDummySwatch() {
     dSwatch->setPositionY(getContentHeight() - m_lastYPutPos - dSwatch->getContentHeight()/2.f);
     dSwatch->setPositionX(m_lastXPutPos + dSwatch->getContentWidth() / 2.f);
 
-    m_lastYPutPos += dSwatch->getContentHeight();
+    m_lastYPutPos += dSwatch->getContentHeight() + m_kPadding;
 
     if (m_justCreated) {
         setContentWidth(dSwatch->getContentWidth());
@@ -118,31 +118,47 @@ void NodeSwatchContainer::addSwatch(const GeometryNode& gNode) {
 }
 
 void NodeSwatchContainer::update(float dt) {
+    int tempIdx = 0;
+    for (GeometryNodeDisplaySwatch* swatch : m_swatchesReturningToNormal) {
+        swatch->setScale(std::lerp(1.05f, 1.f, m_swatchesNormalTimes[tempIdx] / 0.08f));
+        m_swatchesNormalTimes[tempIdx] += dt;
+        if (m_swatchesNormalTimes[tempIdx] >= 0.08f) {
+            m_swatchesReturningToNormal.erase(m_swatchesReturningToNormal.begin() + tempIdx);
+            m_swatchesNormalTimes.erase(m_swatchesNormalTimes.begin() + tempIdx);
+            break; // yeah im lazy.. do something about it.
+        }
+        tempIdx++;
+    }
+
     if (m_bDraggingSwatch) {
         if (m_pCurrentSwatchDragging == nullptr) return;
-        m_pCurrentSwatchDragging->setPosition(m_pCurrentSwatchDragging->getPosition().lerp(m_currentSwatchTargetPos, dt * 16.f));
-        m_ghostDragPos = m_ghostDragPos.lerp(m_currentSwatchTargetPos, dt * 8.f);
+        CCPoint dist = CCPoint{ m_currentSwatchTargetPos.x - m_pCurrentSwatchDragging->getPositionX(), m_currentSwatchTargetPos.y - m_pCurrentSwatchDragging->getPositionY() };
+        
+        // Basic spring mass model fun
+        m_currentSwatchVelocity += (dist * 4.8f) * dt;
+        m_currentSwatchVelocity *= 0.785f; // dampen
+        m_pCurrentSwatchDragging->setPosition(m_pCurrentSwatchDragging->getPosition() + m_currentSwatchVelocity);
+
+        //m_pCurrentSwatchDragging->setPosition(m_pCurrentSwatchDragging->getPosition().lerp(m_currentSwatchTargetPos, dt * 16.f));
+        //m_ghostDragPos = m_ghostDragPos.lerp(m_currentSwatchTargetPos, dt * 8.f);
         
         UBLevelEditorLayer* ublel = modify_cast<UBLevelEditorLayer*>(LevelEditorLayer::get());
         CCSize tSize = alpha::editor_tabs::EditorTab::getAvailableSize();
         if (m_currentSwatchTargetPos.y > tSize.height) {
             if (!m_bFingeringLEL) {
-                ublel->makeGeoNodeGhost();
+                // TODO: have a ghost or some kind of placement visual here.
                 m_bFingeringLEL = true;
             }
 
-            m_pCurrentSwatchDragging->setOpacity(std::lerp(m_pCurrentSwatchDragging->getOpacity(), 100, 8.f * dt));
-
-            CCNode* gnc = ublel->getGeoNodesContainer();
-            if (!gnc) return;
-            ublel->moveGeoNodeGhost(gnc->convertToNodeSpace(m_ghostDragPos));
+            m_pCurrentSwatchDragging->setOpacity(std::lerp(m_pCurrentSwatchDragging->getOpacity(), 140, 8.f * dt));
+            m_pCurrentSwatchDragging->setScale(std::lerp(m_pCurrentSwatchDragging->getScale(), 1.17f, 14.f * dt));
         } else {
             if (m_bFingeringLEL) {
-                ublel->deleteGeoNodeGhost();
                 m_bFingeringLEL = false;
             }
 
-            m_pCurrentSwatchDragging->setOpacity(std::lerp(m_pCurrentSwatchDragging->getOpacity(), 255, 8.f * dt));
+            m_pCurrentSwatchDragging->setScale(std::lerp(m_pCurrentSwatchDragging->getScale(), 1.05f, 14.f * dt));
+            m_pCurrentSwatchDragging->setOpacity(std::lerp(m_pCurrentSwatchDragging->getOpacity(), 240, 8.f * dt));
         }
     }
 }
@@ -158,14 +174,17 @@ bool NodeSwatchContainer::ccTouchBegan(CCTouch* pTouch, CCEvent* pEvent) {
     for (CCNode* node : nodes) {
         float left = worldSpacePos.x + (node->getPositionX() - (node->getContentWidth() * node->getAnchorPoint().x));
         float right = worldSpacePos.x + (node->getPositionX() + (node->getContentWidth() * node->getAnchorPoint().x));
+        float bottom = worldSpacePos.y + (node->getPositionY() - (node->getContentHeight() * node->getAnchorPoint().y));
+        float top = worldSpacePos.y + (node->getPositionY() + (node->getContentHeight() * node->getAnchorPoint().y));
 
-        if (touchLocation.x >= left && touchLocation.x <= right) {
+        if (touchLocation.x >= left && touchLocation.x <= right && touchLocation.y >= bottom && touchLocation.y <= top) {
             m_pCurrentSwatchDragging = static_cast<GeometryNodeDisplaySwatch*>(node);
             if (!m_pCurrentSwatchDragging) return false;
             m_bDraggingSwatch = true;
             m_fSwatchRotationAcceleration = 0.f;
             m_currentSwatchOGPos = node->getPosition();
             m_ghostDragPos = node->getPosition();
+            m_currentSwatchVelocity = CCPoint{ 0.f, 0.f };
 
             CCScene* pCurScene = CCScene::get();
 
@@ -189,7 +208,7 @@ bool NodeSwatchContainer::ccTouchBegan(CCTouch* pTouch, CCEvent* pEvent) {
             CCScene::get()->addChild(node);
             m_currentSwatchTargetPos = touchLocation;
 
-            return true;
+            return false;
         }
     }
 
@@ -210,9 +229,17 @@ void NodeSwatchContainer::ccTouchEnded(CCTouch* pTouch, CCEvent* pEvent) {
     m_pCurrentSwatchDragging->setPosition(m_currentSwatchOGPos);
     m_pCurrentSwatchDragging->setRotation(0.f);
     m_pCurrentSwatchDragging->setOpacity(255);
+    m_pCurrentSwatchDragging->setScale(0.f);
     m_bDraggingSwatch = false;
-    m_pCurrentSwatchDragging = nullptr;
+    m_swatchesReturningToNormal.push_back(m_pCurrentSwatchDragging);
+    m_swatchesNormalTimes.push_back(0.f);
+
+    if (!m_bFingeringLEL) return;
 
     UBLevelEditorLayer* ublel = modify_cast<UBLevelEditorLayer*>(LevelEditorLayer::get());
-    ublel->deleteGeoNodeGhost();
+    if (!m_pCurrentSwatchDragging->isDummy())
+        ublel->placeDownGeometryNode(ublel->getGeoNodesContainer()->convertToNodeSpace(pTouch->getLocation()), m_pCurrentSwatchDragging->getGeometryNode());
+    //ublel->deleteGeoNodeGhost();
+
+    m_pCurrentSwatchDragging = nullptr;
 }

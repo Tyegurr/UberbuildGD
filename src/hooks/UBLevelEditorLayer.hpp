@@ -2,6 +2,7 @@
 
 #include <Geode/modify/LevelEditorLayer.hpp>
 #include <Geode/ui/NineSlice.hpp>
+#include "../data/GeometryNode.hpp"
 
 using namespace geode::prelude;
 using namespace cocos2d;
@@ -20,5 +21,7 @@ namespace ub {
         void makeGeoNodeGhost();
         void deleteGeoNodeGhost();
         void moveGeoNodeGhost(const CCPoint& position);
+
+        void placeDownGeometryNode(const CCPoint& position, const GeometryNode& gNode);
     };
 }

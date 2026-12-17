@@ -12,6 +12,12 @@ namespace ub {
         GNODE_VALUE_TYPE_OBJECT_REFERENCE_OR_GROUP_ID,
         GNODE_VALUE_TYPE_ARRAY
     };
+    enum GeometryNodeCategoryType {
+        GNODE_CAT_TYPE_NULL = 0,
+        GNODE_CAT_TYPE_OBJECTS,
+        GNODE_CAT_TYPE_MATH,
+        GNODE_CAT_TYPE_SIMULATION
+    };
 
     struct GeometryNodeInput {
         GeometryNodeValueType m_type;
@@ -27,7 +33,7 @@ namespace ub {
     struct GeometryNode {
         std::string m_id;
         std::string m_displayName;
-        std::string m_category;
+        GeometryNodeCategoryType m_category;
         std::vector<GeometryNodeInput> m_inputs;
         std::vector<GeometryNodeOutput> m_outputs;
     };
