@@ -3,6 +3,7 @@
 #include <Geode/cocos/base_nodes/CCNode.h>
 #include <Geode/ui/NineSlice.hpp>
 #include <Geode/ui/Label.hpp>
+#include "../../data/GeometryNode.hpp"
 
 using namespace cocos2d;
 
@@ -13,6 +14,8 @@ namespace ub {
         geode::Label* m_label;
     public:
         static GeometryNodeDisplaySwatch* create();
+        static GeometryNodeDisplaySwatch* create(const GeometryNode& gNode);
         bool init(geode::ZStringView title);
+        bool init(const GeometryNode& gNode);
     };
 }

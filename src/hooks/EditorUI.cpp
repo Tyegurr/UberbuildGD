@@ -6,9 +6,13 @@
 #include "../ui/ToolbarCategoriesMenu.hpp"
 #include <Geode/ui/Label.hpp>
 #include <Geode/ui/Layout.hpp>
-#include "../ui/components/GeometryNodeDisplaySwatch.hpp"
+#include "../ui/components/NodeSwatchContainer.hpp"
+#include "../data/all.h"
 
 using namespace geode::prelude;
+using namespace alpha::ui;
+using namespace alpha::editor_tabs;
+using namespace ub;
 
 class $modify(UBEditorUI, EditorUI) {
     struct Fields {
@@ -58,33 +62,22 @@ class $modify(UBEditorUI, EditorUI) {
     }
 
     alpha::ui::AdvancedScrollLayer* makeScrollLayerForGNTab(alpha::editor_tabs::EditorTab* tabNode) {
-        alpha::ui::AdvancedScrollLayer* scrollLayer = alpha::ui::AdvancedScrollLayer::create({ tabNode->getContentWidth(), tabNode->getContentHeight() - 12.f });
+        CCSize targetedSize = alpha::editor_tabs::EditorTab::getAvailableSize();
+
+        AdvancedScrollLayer* scrollLayer = AdvancedScrollLayer::create({ targetedSize.width, targetedSize.height - 12.f });
         scrollLayer->setAnchorPoint({ 0.f, 0.f });
-        scrollLayer->setPosition({ 0.f, 12.f });
+        scrollLayer->setPosition({ targetedSize.width / -2.f, -34.f });
+        scrollLayer->setHorizontalScroll(true);
+        scrollLayer->setVerticalScroll(false);
         tabNode->addChild(scrollLayer);
 
         alpha::ui::AdvancedScrollBar* scrollBar = alpha::ui::AdvancedScrollBar::create(scrollLayer, alpha::ui::ScrollOrientation::Horizontal);
-        scrollBar->setPosition({ tabNode->getContentWidth() / 2.f, 6.f });
-        scrollBar->setContentWidth(tabNode->getContentWidth());
+        scrollBar->setContentHeight(targetedSize.width);
+        scrollBar->setPositionX(0.f);
+        scrollBar->setPositionY((targetedSize.height / -2.f) + 6.f);
         tabNode->addChild(scrollBar);
 
         return scrollLayer;
-    }
-    CCMenu* makeScrollMenuForGNScrollLayer(alpha::ui::AdvancedScrollLayer* scrollLayer) {
-        CCMenu* ret = CCMenu::create();
-        ret->setAnchorPoint({ 0.f, 0.f });
-        ret->setLayout(
-            ColumnLayout::create()
-                ->setGap(3.f)
-                ->setGrowCrossAxis(true)
-                ->setAxisAlignment(AxisAlignment::Start)
-                ->setCrossAxisAlignment(AxisAlignment::Start)
-                ->ignoreInvisibleChildren(false)
-        );
-        ret->setPosition({ 0.f, 0.f });
-        scrollLayer->getContentLayer()->addChild(ret);
-
-        return ret;
     }
     void makeGeoNodesMode() {
         alpha::editor_tabs::Mode* geoNodesMode = alpha::editor_tabs::createMode("geometry-nodes"_spr);
@@ -92,26 +85,27 @@ class $modify(UBEditorUI, EditorUI) {
         alpha::editor_tabs::EditorTab* allTabNode = alpha::editor_tabs::EditorTab::create();
         {
             alpha::ui::AdvancedScrollLayer* scrollLayer = makeScrollLayerForGNTab(allTabNode);
-            CCMenu* menu = makeScrollMenuForGNScrollLayer(scrollLayer);
 
-            for (int i = 0; i < 8; i++) {
-                ub::GeometryNodeDisplaySwatch* swatch = ub::GeometryNodeDisplaySwatch::create();
-                menu->addChild(swatch);
-                menu->updateLayout();
-                scrollLayer->getContentLayer()->setContentSize(menu->getContentSize());
+            NodeSwatchContainer* nscon = NodeSwatchContainer::create();
+            nscon->setPosition({ 0.f, 0.f });
+            nscon->setContentHeight(scrollLayer->getContentHeight());
+            nscon->setContentWidth(0.f);
+            //! resize before adding or you will be SAD.
+            
+            for (int i = 0; i < kAllGeometryNodes.size(); i++) {
+                nscon->addSwatch(kAllGeometryNodes[i]);
             }
+
+            scrollLayer->addChild(nscon);
+            scrollLayer->getContentLayer()->setContentWidth(nscon->getContentWidth());
         }
 
         alpha::editor_tabs::EditorTab* presetsTabNode = alpha::editor_tabs::EditorTab::create();
         {
             alpha::ui::AdvancedScrollLayer* scrollLayer = makeScrollLayerForGNTab(presetsTabNode);
-            CCMenu* menu = makeScrollMenuForGNScrollLayer(scrollLayer);
 
-            for (int i = 0; i < 8; i++) {
-                ub::GeometryNodeDisplaySwatch* swatch = ub::GeometryNodeDisplaySwatch::create();
-                menu->addChild(swatch);
-                menu->updateLayout();
-            }
+            NodeSwatchContainer* nscon = NodeSwatchContainer::create();
+            nscon->addDummySwatch();
         }
 
         alpha::editor_tabs::Tab* allTab = geoNodesMode->createTab("all-nodes"_spr, allTabNode, CCSprite::createWithSpriteFrameName("plushies_001.png"));
