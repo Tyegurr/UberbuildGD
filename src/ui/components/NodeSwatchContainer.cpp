@@ -4,6 +4,7 @@
 #include <Geode/cocos/layers_scenes_transitions_nodes/CCScene.h>
 #include "../../hooks/UBLevelEditorLayer.hpp"
 #include <alphalaneous.editortab_api/API.hpp>
+#include "../../management/GeometryNodesManager.hpp"
 
 using namespace ub;
 
@@ -132,13 +133,17 @@ void NodeSwatchContainer::update(float dt) {
         CCPoint dist = CCPoint{ m_currentSwatchTargetPos.x - m_pCurrentSwatchDragging->getPositionX(), m_currentSwatchTargetPos.y - m_pCurrentSwatchDragging->getPositionY() };
         
         // Basic spring mass model fun
-        m_currentSwatchVelocity += (dist / 1.35f) * dt;
-        m_currentSwatchVelocity *= 0.952f; // but here's the dampen
+        float distMult = 1.f + (110.f * dt);
+        m_currentSwatchVelocity += (dist * distMult) * dt;
+        float damp = 1.f - (14.f * dt);
+        if (damp < 0.f) damp = 0.f;
+        m_currentSwatchVelocity *= damp; // but here's the dampen
         m_pCurrentSwatchDragging->setPosition(m_pCurrentSwatchDragging->getPosition() + m_currentSwatchVelocity);
+        //m_pCurrentSwatchDragging->setPosition(m_currentSwatchTargetPos);
         
         UBLevelEditorLayer* ublel = modify_cast<UBLevelEditorLayer*>(LevelEditorLayer::get());
         CCSize tSize = alpha::editor_tabs::EditorTab::getAvailableSize();
-        // check if we have our finger/mouse over the LevelEditorLayer and not bottom ui
+        // check if we have our finger/mouse over the LevelEditorLayer and not bottom ui/editbar
         if (m_currentSwatchTargetPos.y > tSize.height) {
             if (!m_bFingeringLEL) {
                 // TODO: have a ghost or some kind of placement visual here.
@@ -149,6 +154,7 @@ void NodeSwatchContainer::update(float dt) {
             m_pCurrentSwatchDragging->setScale(std::lerp(m_pCurrentSwatchDragging->getScale(), 1.17f, 14.f * dt));
         } else {
             if (m_bFingeringLEL) {
+                // TODO: if we actually add a placement ghost make sure to delete it here
                 m_bFingeringLEL = false;
             }
 
@@ -183,16 +189,6 @@ bool NodeSwatchContainer::ccTouchBegan(CCTouch* pTouch, CCEvent* pEvent) {
 
             CCScene* pCurScene = CCScene::get();
 
-            // OK now this obviously looks bad but i keep having my drag and drops mysteriously cancelled
-            // by other menus, i need to forcefully take over for this. It'll be deleted when the touch ends.
-            m_pCurrentTouchCatcher = NSCDragNDropTouchCatcher::create(this);
-            m_pCurrentTouchCatcher->setPosition({ 0.f, 0.f });
-            m_pCurrentTouchCatcher->setAnchorPoint({ 0.f, 0.f });
-            m_pCurrentTouchCatcher->setContentSize(pCurScene->getContentSize()); // "just in case" headass
-            m_pCurrentTouchCatcher->setZOrder(3621);
-            pCurScene->addChild(m_pCurrentTouchCatcher);
-            m_pCurrentTouchCatcher->ccTouchBegan(pTouch, pEvent);
-
             m_bFingeringLEL = false;
 
             // quick swap parents to scene
@@ -201,7 +197,7 @@ bool NodeSwatchContainer::ccTouchBegan(CCTouch* pTouch, CCEvent* pEvent) {
             CCScene::get()->addChild(node);
             m_currentSwatchTargetPos = touchLocation;
 
-            return false;
+            return true;
         }
     }
 
@@ -211,8 +207,8 @@ void NodeSwatchContainer::ccTouchMoved(CCTouch* pTouch, CCEvent* pEvent) {
     m_currentSwatchTargetPos = pTouch->getLocation();
 }
 void NodeSwatchContainer::ccTouchEnded(CCTouch* pTouch, CCEvent* pEvent) {
-    if (m_pCurrentTouchCatcher != nullptr)
-        CCScene::get()->removeChild(m_pCurrentTouchCatcher, true);
+    //if (m_pCurrentTouchCatcher != nullptr)
+    //    CCScene::get()->removeChild(m_pCurrentTouchCatcher, true);
     // move it back
     geode::Ref<CCNode> nodeRef = m_pCurrentSwatchDragging;
     CCScene::get()->removeChild(m_pCurrentSwatchDragging, false);
@@ -230,8 +226,9 @@ void NodeSwatchContainer::ccTouchEnded(CCTouch* pTouch, CCEvent* pEvent) {
     if (!m_bFingeringLEL) return;
 
     UBLevelEditorLayer* ublel = modify_cast<UBLevelEditorLayer*>(LevelEditorLayer::get());
-    if (!m_pCurrentSwatchDragging->isDummy())
-        ublel->placeDownGeometryNode(ublel->getGeoNodesContainer()->convertToNodeSpace(pTouch->getLocation()), m_pCurrentSwatchDragging->getGeometryNode());
+    if (!m_pCurrentSwatchDragging->isDummy()) {
+        man::GeometryNodesManager::get()->placeNewGeometryNodeAtPosition(pTouch->getLocation(), m_pCurrentSwatchDragging->getGeometryNode());
+    }
     //ublel->deleteGeoNodeGhost();
 
     m_pCurrentSwatchDragging = nullptr;

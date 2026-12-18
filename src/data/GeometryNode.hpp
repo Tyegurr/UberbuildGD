@@ -37,4 +37,9 @@ namespace ub {
         std::vector<GeometryNodeInput> m_inputs;
         std::vector<GeometryNodeOutput> m_outputs;
     };
+
+    class GeometryNodeInstance {
+    public:
+        GeometryNodeInstance(const GeometryNode& from);
+    };
 }

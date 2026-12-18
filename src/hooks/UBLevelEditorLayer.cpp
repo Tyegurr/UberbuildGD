@@ -1,4 +1,5 @@
 #include "UBLevelEditorLayer.hpp"
+#include "../management/GeometryNodesManager.hpp"
 
 using namespace ub;
 
@@ -7,22 +8,14 @@ bool UBLevelEditorLayer::init(GJGameLevel* lvl, bool showUI) {
 
     Fields* fields = m_fields.self();
 
-    CCNode* mainNode = getChildByID("main-node");
-    if (!mainNode) return false;
-    CCLayer* batchLayer = static_cast<CCLayer*>(mainNode->getChildByID("batch-layer"));
-    if (!batchLayer) return false;
+    //CCNode* mainNode = getChildByID("main-node");
+    //if (!mainNode) return false;
+    //CCLayer* batchLayer = static_cast<CCLayer*>(mainNode->getChildByID("batch-layer"));
+    //if (!batchLayer) return false;
 
-    CCNode* geoNodesContainer = CCNode::create();
-    geoNodesContainer->setID("geo-nodes-container"_spr);
-    geoNodesContainer->setPosition({ 0.f, 0.f });
-    batchLayer->addChild(geoNodesContainer);
-    fields->m_geoNodesContainer = geoNodesContainer;
+    man::GeometryNodesManager::get()->initForEditorSesh(this);
 
     return true;
-}
-
-CCNode* UBLevelEditorLayer::getGeoNodesContainer() {
-    return m_fields->m_geoNodesContainer;
 }
 void UBLevelEditorLayer::makeGeoNodeGhost() {
     Fields* fields = m_fields.self();
@@ -45,20 +38,15 @@ void UBLevelEditorLayer::makeGeoNodeGhost() {
     bottomRightCorner->setScale(0.5f);
     ghostSprTemp->addChild(bottomRightCorner);
 
-    fields->m_geoNodesContainer->addChild(ghostSprTemp);
     fields->m_tempGeoNodeGhost = ghostSprTemp;
 }
 void UBLevelEditorLayer::deleteGeoNodeGhost() {
     Fields* fields = m_fields.self();
     if (!fields->m_tempGeoNodeGhost) return;
-    fields->m_geoNodesContainer->removeChild(fields->m_tempGeoNodeGhost, true);
 }
 void UBLevelEditorLayer::moveGeoNodeGhost(const CCPoint& position) {
     Fields* fields = m_fields.self();
     if (!fields->m_tempGeoNodeGhost) return;
 
     fields->m_tempGeoNodeGhost->setPosition(position);
-}
-
-void UBLevelEditorLayer::placeDownGeometryNode(const CCPoint& position, const GeometryNode& gNode) {
 }

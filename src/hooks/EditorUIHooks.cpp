@@ -83,7 +83,7 @@ class $modify(UBEditorUI, EditorUI) {
     void makeGeoNodesMode() {
         alpha::editor_tabs::Mode* geoNodesMode = alpha::editor_tabs::createMode("geometry-nodes"_spr);
 
-        alpha::editor_tabs::EditorTab* allTabNode = alpha::editor_tabs::EditorTab::create();
+        alpha::editor_tabs::EditorTab* allTabNode = EditorTab::create();
         {
             // dont use scroll layers on drag n drops
             int pagesWeCanMake = 1 + floor(kAllGeometryNodes.size() / 12.f);
@@ -105,19 +105,6 @@ class $modify(UBEditorUI, EditorUI) {
                 nscon->setPosition(EditorTab::getAvailableSize() / -2.f);
                 allTabNode->addChild(nscon);
             }
-            //alpha::ui::AdvancedScrollLayer* scrollLayer = makeScrollLayerForGNTab(allTabNode);
-
-            /*NodeSwatchContainer* nscon = NodeSwatchContainer::create(scrollLayer);
-            nscon->setPosition({ 0.f, 0.f });
-            nscon->setContentHeight(scrollLayer->getContentHeight());
-            nscon->setContentWidth(0.f);
-            
-            for (int i = 0; i < kAllGeometryNodes.size(); i++) {
-                nscon->addSwatch(kAllGeometryNodes[i]);
-            }
-
-            scrollLayer->addChild(nscon);
-            scrollLayer->getContentLayer()->setContentWidth(nscon->getContentWidth());*/
         }
 
         alpha::editor_tabs::EditorTab* presetsTabNode = alpha::editor_tabs::EditorTab::create();
