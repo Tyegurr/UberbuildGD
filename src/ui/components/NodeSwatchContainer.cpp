@@ -38,8 +38,6 @@ std::vector<CCNode*> NodeSwatchContainer::_getAllVisibleNodes() {
 
     for (CCNode* child : getChildrenExt()) {
         ret.push_back(child);
-        // who cares lets just get the children.
-        //m_parentScrolllayer->getlocal
     }
 
     return ret;
@@ -55,27 +53,26 @@ bool NodeSwatchContainer::_isActuallyVisible() {
     return true;
 }
 
-NodeSwatchContainer* NodeSwatchContainer::create(alpha::ui::AdvancedScrollLayer* parentScrollLayer) {
+NodeSwatchContainer* NodeSwatchContainer::create() {
     auto ret = new NodeSwatchContainer();
-    if (ret->init(parentScrollLayer)) {
+    if (ret->init()) {
         ret->autorelease();
         return ret;
     }
     delete ret;
     return nullptr;
 }
-bool NodeSwatchContainer::init(alpha::ui::AdvancedScrollLayer* parentScrollLayer) {
+bool NodeSwatchContainer::init() {
     if (!CCMenu::init()) return false;
 
     setTouchEnabled(true);
-    m_parentScrolllayer = parentScrollLayer;
 
     scheduleUpdate();
     return true;
 }
 
 void NodeSwatchContainer::addDummySwatch() {
-    GeometryNodeDisplaySwatch* dSwatch = GeometryNodeDisplaySwatch::create();
+    GeometryNodeDisplaySwatch* dSwatch = GeometryNodeDisplaySwatch::create(getContentWidth() / 3.f);
     float dSwatchEndBoundY = m_lastYPutPos + dSwatch->getContentHeight();
 
     if (dSwatchEndBoundY > getContentHeight()) {
@@ -96,7 +93,7 @@ void NodeSwatchContainer::addDummySwatch() {
     addChild(dSwatch);
 }
 void NodeSwatchContainer::addSwatch(const GeometryNode& gNode) {
-    GeometryNodeDisplaySwatch* dSwatch = GeometryNodeDisplaySwatch::create(gNode);
+    GeometryNodeDisplaySwatch* dSwatch = GeometryNodeDisplaySwatch::create(getContentWidth() / 3.f, gNode);
     float dSwatchEndBoundY = m_lastYPutPos + dSwatch->getContentHeight();
 
     if (dSwatchEndBoundY > getContentHeight()) {
@@ -135,15 +132,13 @@ void NodeSwatchContainer::update(float dt) {
         CCPoint dist = CCPoint{ m_currentSwatchTargetPos.x - m_pCurrentSwatchDragging->getPositionX(), m_currentSwatchTargetPos.y - m_pCurrentSwatchDragging->getPositionY() };
         
         // Basic spring mass model fun
-        m_currentSwatchVelocity += (dist * 4.8f) * dt;
-        m_currentSwatchVelocity *= 0.785f; // dampen
+        m_currentSwatchVelocity += (dist / 1.35f) * dt;
+        m_currentSwatchVelocity *= 0.952f; // but here's the dampen
         m_pCurrentSwatchDragging->setPosition(m_pCurrentSwatchDragging->getPosition() + m_currentSwatchVelocity);
-
-        //m_pCurrentSwatchDragging->setPosition(m_pCurrentSwatchDragging->getPosition().lerp(m_currentSwatchTargetPos, dt * 16.f));
-        //m_ghostDragPos = m_ghostDragPos.lerp(m_currentSwatchTargetPos, dt * 8.f);
         
         UBLevelEditorLayer* ublel = modify_cast<UBLevelEditorLayer*>(LevelEditorLayer::get());
         CCSize tSize = alpha::editor_tabs::EditorTab::getAvailableSize();
+        // check if we have our finger/mouse over the LevelEditorLayer and not bottom ui
         if (m_currentSwatchTargetPos.y > tSize.height) {
             if (!m_bFingeringLEL) {
                 // TODO: have a ghost or some kind of placement visual here.
@@ -197,8 +192,6 @@ bool NodeSwatchContainer::ccTouchBegan(CCTouch* pTouch, CCEvent* pEvent) {
             m_pCurrentTouchCatcher->setZOrder(3621);
             pCurScene->addChild(m_pCurrentTouchCatcher);
             m_pCurrentTouchCatcher->ccTouchBegan(pTouch, pEvent);
-            m_parentScrolllayer->ccTouchEnded(pTouch, pEvent);
-            m_parentScrolllayer->ccTouchCancelled(pTouch, pEvent);
 
             m_bFingeringLEL = false;
 

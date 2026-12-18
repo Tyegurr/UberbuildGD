@@ -25,12 +25,11 @@ namespace ub {
     private:
         const float m_kPadding = 0.75f;
         bool m_justCreated = true;
-        float m_lastXPutPos = m_kPadding;
+        float m_lastXPutPos = 0.f;
         float m_lastYPutPos = m_kPadding;
-        alpha::ui::AdvancedScrollLayer* m_parentScrolllayer;
         bool m_bDraggingSwatch = false;
         GeometryNodeDisplaySwatch* m_pCurrentSwatchDragging = nullptr;
-        CCPoint m_currentSwatchOGPos;
+        CCPoint m_currentSwatchOGPos; 
         CCPoint m_currentSwatchTargetPos;
         CCPoint m_ghostDragPos;
         CCPoint m_currentSwatchVelocity;
@@ -45,8 +44,8 @@ namespace ub {
         std::vector<CCNode*> _getAllVisibleNodes();
         bool _isActuallyVisible();
     public:
-        static NodeSwatchContainer* create(alpha::ui::AdvancedScrollLayer* parentScrollLayer);
-        bool init(alpha::ui::AdvancedScrollLayer* parentScrollLayer);
+        static NodeSwatchContainer* create();
+        bool init() override;
 
         void addDummySwatch();
         void addSwatch(const GeometryNode& gNode);

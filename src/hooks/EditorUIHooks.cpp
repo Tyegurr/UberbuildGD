@@ -85,35 +85,43 @@ class $modify(UBEditorUI, EditorUI) {
 
         alpha::editor_tabs::EditorTab* allTabNode = alpha::editor_tabs::EditorTab::create();
         {
-            alpha::ui::AdvancedScrollLayer* scrollLayer = makeScrollLayerForGNTab(allTabNode);
+            // dont use scroll layers on drag n drops
+            int pagesWeCanMake = 1 + floor(kAllGeometryNodes.size() / 12.f);
+            allTabNode->overrideSize(true, 1, 1);
+            allTabNode->setItemless(true);
 
-            NodeSwatchContainer* nscon = NodeSwatchContainer::create(scrollLayer);
+            for (int i = 0; i < pagesWeCanMake; i++) {
+                NodeSwatchContainer* nscon = NodeSwatchContainer::create();
+                nscon->setPosition({ 0.f, 0.f });
+                nscon->setContentSize(EditorTab::getAvailableSize());
+
+                for (int j = 0; j < 12; j++) {
+                    int relIdx = (i*12)+j;
+                    if (relIdx >= kAllGeometryNodes.size()) break; // no!
+
+                    nscon->addSwatch(kAllGeometryNodes[relIdx]);
+                }
+                
+                nscon->setPosition(EditorTab::getAvailableSize() / -2.f);
+                allTabNode->addChild(nscon);
+            }
+            //alpha::ui::AdvancedScrollLayer* scrollLayer = makeScrollLayerForGNTab(allTabNode);
+
+            /*NodeSwatchContainer* nscon = NodeSwatchContainer::create(scrollLayer);
             nscon->setPosition({ 0.f, 0.f });
             nscon->setContentHeight(scrollLayer->getContentHeight());
             nscon->setContentWidth(0.f);
-            //! resize before adding or you will be SAD.
             
             for (int i = 0; i < kAllGeometryNodes.size(); i++) {
                 nscon->addSwatch(kAllGeometryNodes[i]);
             }
 
             scrollLayer->addChild(nscon);
-            scrollLayer->getContentLayer()->setContentWidth(nscon->getContentWidth());
+            scrollLayer->getContentLayer()->setContentWidth(nscon->getContentWidth());*/
         }
 
         alpha::editor_tabs::EditorTab* presetsTabNode = alpha::editor_tabs::EditorTab::create();
         {
-            alpha::ui::AdvancedScrollLayer* scrollLayer = makeScrollLayerForGNTab(presetsTabNode);
-
-            NodeSwatchContainer* nscon = NodeSwatchContainer::create(scrollLayer);
-            nscon->setPosition({ 0.f, 0.f });
-            nscon->setContentHeight(scrollLayer->getContentHeight());
-            nscon->setContentWidth(0.f);
-
-            nscon->addDummySwatch();
-
-            scrollLayer->addChild(nscon);
-            scrollLayer->getContentLayer()->setContentWidth(nscon->getContentWidth());
         }
 
         alpha::editor_tabs::Tab* allTab = geoNodesMode->createTab("all-nodes"_spr, allTabNode, CCSprite::createWithSpriteFrameName("plushies_001.png"));

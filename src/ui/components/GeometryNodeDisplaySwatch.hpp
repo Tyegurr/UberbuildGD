@@ -17,10 +17,10 @@ namespace ub {
         bool m_isDummy = true;
         GeometryNode m_geoNode;
     public:
-        static GeometryNodeDisplaySwatch* create();
-        static GeometryNodeDisplaySwatch* create(const GeometryNode& gNode);
-        bool init(geode::ZStringView title);
-        bool init(const GeometryNode& gNode);
+        static GeometryNodeDisplaySwatch* create(float width);
+        static GeometryNodeDisplaySwatch* create(float width, const GeometryNode& gNode);
+        bool init(float width, geode::ZStringView title);
+        bool init(float width, const GeometryNode& gNode);
         bool isDummy();
         GeometryNode getGeometryNode();
     };

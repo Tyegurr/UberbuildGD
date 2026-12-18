@@ -36,31 +36,31 @@ std::vector<std::string> testNames = {
     "photo"
 };
 
-GeometryNodeDisplaySwatch* GeometryNodeDisplaySwatch::create() {
+GeometryNodeDisplaySwatch* GeometryNodeDisplaySwatch::create(float width) {
     auto ret = new GeometryNodeDisplaySwatch();
     std::string titleToSet = "ex: ";
     titleToSet += testNames[geode::utils::random::generate<size_t>(0, testNames.size())];
-    if (ret->init(titleToSet.c_str())) {
+    if (ret->init(width, titleToSet.c_str())) {
         ret->autorelease();
         return ret;
     }
     delete ret;
     return nullptr;
 }
-GeometryNodeDisplaySwatch* GeometryNodeDisplaySwatch::create(const GeometryNode& gNode) {
+GeometryNodeDisplaySwatch* GeometryNodeDisplaySwatch::create(float width, const GeometryNode& gNode) {
     auto ret = new GeometryNodeDisplaySwatch();
-    if (ret->init(gNode)) {
+    if (ret->init(width, gNode)) {
         ret->autorelease();
         return ret;
     }
     delete ret;
     return nullptr;
 }
-bool GeometryNodeDisplaySwatch::init(geode::ZStringView title) {
+bool GeometryNodeDisplaySwatch::init(float width, geode::ZStringView title) {
     if (!CCNodeRGBA::init()) return false;
 
     setCascadeOpacityEnabled(true);
-    setContentSize({ 128.f, 18.f });
+    setContentSize({ width, 18.f });
     setAnchorPoint({ 0.5f, 0.5f });
 
     const float bgSpriteScaling = 4.f;
@@ -83,18 +83,18 @@ bool GeometryNodeDisplaySwatch::init(geode::ZStringView title) {
     addChild(m_categoryColorCode);
 
     m_label = geode::Label::create(title, "bigFont.fnt");
-    m_label->setLimitLabelWidth(100.f, 0.4f, 0.f);
+    m_label->setLimitLabelWidth(getContentWidth() - 20.f, 0.4f, 0.f);
     m_label->setAnchorPoint({ 0.f, 0.5f });
     m_label->setPosition({ 4 + (getContentHeight() / 4.f) + 4.f, getContentHeight() / 2.f });
     addChild(m_label);
 
     return true;
 }
-bool GeometryNodeDisplaySwatch::init(const GeometryNode& gNode) {
+bool GeometryNodeDisplaySwatch::init(float width, const GeometryNode& gNode) {
     if (!CCNodeRGBA::init()) return false;
 
     setCascadeOpacityEnabled(true);
-    setContentSize({ 128.f, 18.f });
+    setContentSize({ width, 18.f });
     setAnchorPoint({ 0.5f, 0.5f });
     m_isDummy = false;
     m_geoNode = gNode;
