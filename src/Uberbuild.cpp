@@ -2,6 +2,7 @@
 #include "management/GeometryNodesManager.hpp"
 #include <Geode/ui/GeodeUI.hpp>
 #include "ui/popups/ModCreditsPopup.hpp"
+#include "management/ScriptsManager.hpp"
 
 using namespace geode::prelude;
 
@@ -45,4 +46,7 @@ $on_mod(Loaded) {
 
         return ListenerResult::Propagate;
     }).leak();
+
+    //MaybeTodo: dynamically initialize and deinitialize when entering the editor
+    ub::man::ScriptsManager::get()->init();
 }

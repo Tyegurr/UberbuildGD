@@ -11,7 +11,6 @@ void CreateNewScriptPopupDelegate::FLAlert_Clicked(FLAlertLayer* layer, bool btn
 
     //TODO: add a public method to ScriptsMenuPopup to add a new script entry
     //TODO: oh also ScriptsManager class
-    // mmmmm fuck that's good
 }
 
 CreateNewScriptPopup* CreateNewScriptPopup::create(ScriptsMenuPopup* popup) {
