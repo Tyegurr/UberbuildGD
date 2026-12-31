@@ -8,16 +8,27 @@
 	},
 	"id": "tyegurr.uberbuild",
 	"name": "Uberbuild",
-	"version": "v1.0.0",
+	"version": "v1.0.0-beta.1",
 	"developer": "Tyegurr",
-	"description": "new editor mod hit the index smh",
+	"description": "A new way to build",
 	"dependencies": {
 		"geode.node-ids": ">=v1.23.3",
 		"alphalaneous.editortab_api": ">=3.0.3",
-		"alphalaneous.alphas-ui-pack": ">=1.5.0-beta.5"
+		"alphalaneous.alphas-ui-pack": ">=1.5.0-beta.5",
+		"alphalaneous.editor-touch-api": ">=v1.0.0-beta.12"
+	},
+	"links": {
+		"source": "https://github.com/Tyegurr/UberbuildGD"
 	},
 	"resources": {
 		"spritesheets": {
-		}
-	}
+			"ui_credits": [
+				"resources/ui/credits/*.png"
+			]
+		},
+		"files": [
+			"resources/node_profiles/*.json"
+		]
+	},
+	"tags": ["utility", "enhancement", "editor", "offline", "customization"]
 }

@@ -1,0 +1,14 @@
+{
+  "id": "new-object",
+  "name": "New Object",
+  "category": "objects",
+  "inputs": [
+  ],
+  "outputs": [
+    {
+      "type": "gameobject[pick]",
+      "id": "out-object",
+      "name": "Object"
+    }
+  ]
+}

@@ -79,7 +79,6 @@ void NodeSwatchContainer::addDummySwatch() {
     if (dSwatchEndBoundY > getContentHeight()) {
         m_lastYPutPos = m_kPadding;
         m_lastXPutPos += dSwatch->getContentWidth();
-        setContentWidth(getContentWidth() + dSwatch->getContentWidth());
     }
 
     dSwatch->setPositionY(getContentHeight() - m_lastYPutPos - dSwatch->getContentHeight()/2.f);
@@ -88,7 +87,6 @@ void NodeSwatchContainer::addDummySwatch() {
     m_lastYPutPos += dSwatch->getContentHeight() + m_kPadding;
 
     if (m_justCreated) {
-        setContentWidth(dSwatch->getContentWidth());
         m_justCreated = false;
     }
     addChild(dSwatch);
@@ -100,7 +98,6 @@ void NodeSwatchContainer::addSwatch(const GeometryNode& gNode) {
     if (dSwatchEndBoundY > getContentHeight()) {
         m_lastYPutPos = 0.f;
         m_lastXPutPos += dSwatch->getContentWidth();
-        setContentWidth(getContentWidth() + dSwatch->getContentWidth());
     }
 
     dSwatch->setPositionY(getContentHeight() - m_lastYPutPos - dSwatch->getContentHeight()/2.f);
@@ -109,7 +106,6 @@ void NodeSwatchContainer::addSwatch(const GeometryNode& gNode) {
     m_lastYPutPos += dSwatch->getContentHeight();
 
     if (m_justCreated) {
-        setContentWidth(dSwatch->getContentWidth());
         m_justCreated = false;
     }
     addChild(dSwatch);
@@ -133,13 +129,13 @@ void NodeSwatchContainer::update(float dt) {
         CCPoint dist = CCPoint{ m_currentSwatchTargetPos.x - m_pCurrentSwatchDragging->getPositionX(), m_currentSwatchTargetPos.y - m_pCurrentSwatchDragging->getPositionY() };
         
         // Basic spring mass model fun
-        float distMult = 1.f + (110.f * dt);
-        m_currentSwatchVelocity += (dist * distMult) * dt;
-        float damp = 1.f - (14.f * dt);
-        if (damp < 0.f) damp = 0.f;
-        m_currentSwatchVelocity *= damp; // but here's the dampen
-        m_pCurrentSwatchDragging->setPosition(m_pCurrentSwatchDragging->getPosition() + m_currentSwatchVelocity);
-        //m_pCurrentSwatchDragging->setPosition(m_currentSwatchTargetPos);
+        //float distMult = 1.f + (110.f * dt);
+        //m_currentSwatchVelocity += (dist * distMult) * dt;
+        //float damp = 1.f - (14.f * dt);
+        //if (damp < 0.f) damp = 0.f;
+        //m_currentSwatchVelocity *= damp; // but here's the dampen
+        //m_pCurrentSwatchDragging->setPosition(m_pCurrentSwatchDragging->getPosition() + m_currentSwatchVelocity);
+        m_pCurrentSwatchDragging->setPosition(m_currentSwatchTargetPos);
         
         UBLevelEditorLayer* ublel = modify_cast<UBLevelEditorLayer*>(LevelEditorLayer::get());
         CCSize tSize = alpha::editor_tabs::EditorTab::getAvailableSize();
@@ -173,12 +169,21 @@ bool NodeSwatchContainer::ccTouchBegan(CCTouch* pTouch, CCEvent* pEvent) {
     CCPoint touchLocation = pTouch->getLocation();
 
     for (CCNode* node : nodes) {
-        float left = worldSpacePos.x + (node->getPositionX() - (node->getContentWidth() * node->getAnchorPoint().x));
+        CCPoint nsftouch = node->getParent()->convertToNodeSpace(touchLocation);
+
+        float totalScaling = node->getScale();
+        CCNode* cPar = node->getParent();
+        while (cPar != nullptr) {
+            totalScaling *= cPar->getScale();
+            cPar = cPar->getParent();
+        }
+
+        float left = node->getPositionX() - (node->getContentWidth() * node->getScale() + node->getAnchorPoint().x);
         float right = worldSpacePos.x + (node->getPositionX() + (node->getContentWidth() * node->getAnchorPoint().x));
         float bottom = worldSpacePos.y + (node->getPositionY() - (node->getContentHeight() * node->getAnchorPoint().y));
         float top = worldSpacePos.y + (node->getPositionY() + (node->getContentHeight() * node->getAnchorPoint().y));
 
-        if (touchLocation.x >= left && touchLocation.x <= right && touchLocation.y >= bottom && touchLocation.y <= top) {
+        if (nsftouch.x >= left && nsftouch.x <= right && nsftouch.y >= bottom && nsftouch.y <= top) {
             m_pCurrentSwatchDragging = static_cast<GeometryNodeDisplaySwatch*>(node);
             if (!m_pCurrentSwatchDragging) return false;
             m_bDraggingSwatch = true;
@@ -214,7 +219,6 @@ void NodeSwatchContainer::ccTouchEnded(CCTouch* pTouch, CCEvent* pEvent) {
     CCScene::get()->removeChild(m_pCurrentSwatchDragging, false);
     addChild(m_pCurrentSwatchDragging);
 
-    // constant relocation for now, add a little scaling animation later.
     m_pCurrentSwatchDragging->setPosition(m_currentSwatchOGPos);
     m_pCurrentSwatchDragging->setRotation(0.f);
     m_pCurrentSwatchDragging->setOpacity(255);

@@ -1,17 +1,17 @@
 #include <Geode/modify/EditorUI.hpp>
 #include <Geode/ui/Toggler.hpp>
-#include <Geode/ui/NineSlice.hpp>
-#include <Geode/ui/ScrollLayer.hpp>
 #include <alphalaneous.editortab_api/API.hpp>
+#include <alphalaneous.editor-touch-api/API.hpp>
 #include "../ui/ToolbarCategoriesMenu.hpp"
 #include <Geode/ui/Label.hpp>
-#include <Geode/ui/Layout.hpp>
+#include "../management/GeometryNodesManager.hpp"
 #include "../ui/components/NodeSwatchContainer.hpp"
-#include "../data/all.h"
 
 using namespace geode::prelude;
 using namespace alpha::ui;
 using namespace alpha::editor_tabs;
+using namespace alpha::dispatcher;
+using namespace alpha::editor_touch;
 using namespace ub;
 
 class $modify(UBEditorUI, EditorUI) {
@@ -32,6 +32,8 @@ class $modify(UBEditorUI, EditorUI) {
         neoCatMenu->setPosition({ 1.8f, 0.f });
         neoCatMenu->setScale(toolbarCatMenu->getScale());
         addChild(neoCatMenu);
+
+        m_uiItems->addObject(neoCatMenu); // thx alpha
 
         makeGeoNodesMode();
 
@@ -58,6 +60,15 @@ class $modify(UBEditorUI, EditorUI) {
         fields->m_cachedLegacyCategoryMenu = toolbarCatMenu;
         fields->m_cachedCategoryMenu = neoCatMenu;
 
+        TouchBegin().listen([](TouchAction& ret, Touch* touch) {
+            return TouchAction::Propagate;
+        }).leak();
+        TouchMoved().listen([](Touch* touch) {
+        }).leak();
+        TouchEnded().listen([](Touch* touch) {
+            return TouchAction::Propagate;
+        }).leak();
+
         return true;
     }
 
@@ -81,12 +92,14 @@ class $modify(UBEditorUI, EditorUI) {
         return scrollLayer;
     }
     void makeGeoNodesMode() {
+        man::GeometryNodesManager* gNodesMan = man::GeometryNodesManager::get();
+
         alpha::editor_tabs::Mode* geoNodesMode = alpha::editor_tabs::createMode("geometry-nodes"_spr);
 
         alpha::editor_tabs::EditorTab* allTabNode = EditorTab::create();
         {
-            // dont use scroll layers on drag n drops
-            int pagesWeCanMake = 1 + floor(kAllGeometryNodes.size() / 12.f);
+            // Yes we are dividing a size_t by a float
+            int pagesWeCanMake = 1 + floor(gNodesMan->getTotalCountOfLoadedNodes() / 12.f);
             allTabNode->overrideSize(true, 1, 1);
             allTabNode->setItemless(true);
 
@@ -97,9 +110,10 @@ class $modify(UBEditorUI, EditorUI) {
 
                 for (int j = 0; j < 12; j++) {
                     int relIdx = (i*12)+j;
-                    if (relIdx >= kAllGeometryNodes.size()) break; // no!
+                    // "you're too big for your own good, die"
+                    if (relIdx >= gNodesMan->getTotalCountOfLoadedNodes()) break;
 
-                    nscon->addSwatch(kAllGeometryNodes[relIdx]);
+                    nscon->addSwatch(gNodesMan->getLoadedNodeByIndex(j));
                 }
                 
                 nscon->setPosition(EditorTab::getAvailableSize() / -2.f);

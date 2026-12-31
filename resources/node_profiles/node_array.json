@@ -1,0 +1,19 @@
+{
+  "id": "array",
+  "name": "Array",
+  "category": "objects",
+  "inputs": [
+    {
+      "type": "array of gameobjects",
+      "id": "in-objects",
+      "name": "Objects"
+    }
+  ],
+  "outputs": [
+    {
+      "type": "array of gameobjects",
+      "id": "out-array",
+      "name": "Array"
+    }
+  ]
+}

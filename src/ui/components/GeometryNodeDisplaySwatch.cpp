@@ -33,12 +33,13 @@ std::vector<std::string> testNames = {
     "template",
     "rock",
     "magic rock",
-    "photo"
+    "photo",
+    "penis.."
 };
 
 GeometryNodeDisplaySwatch* GeometryNodeDisplaySwatch::create(float width) {
     auto ret = new GeometryNodeDisplaySwatch();
-    std::string titleToSet = "ex: ";
+    std::string titleToSet = "a random";
     titleToSet += testNames[geode::utils::random::generate<size_t>(0, testNames.size())];
     if (ret->init(width, titleToSet.c_str())) {
         ret->autorelease();
