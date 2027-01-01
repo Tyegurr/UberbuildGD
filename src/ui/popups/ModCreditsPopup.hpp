@@ -1,16 +1,18 @@
 #pragma once
 
-#include <Geode/binding/FLAlertLayer.hpp>
+#include <Geode/ui/Popup.hpp>
 
 using namespace cocos2d;
 
 namespace ub {
-    class ModCreditsPopup : public FLAlertLayer {
+    // reject me once shame on me reject me twice.. crap.
+    class ModCreditsPopup : public geode::Popup {
     public:
         static ModCreditsPopup* create();
 
         bool init() override;
 
         void onKofiBtn(CCObject* sender);
+        void onPatreonBtn(CCObject* sender);
     };
 }

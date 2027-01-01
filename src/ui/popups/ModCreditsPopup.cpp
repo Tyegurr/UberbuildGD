@@ -5,8 +5,8 @@
 
 using namespace ub;
 using namespace geode::cast;
-using namespace cocos2d::extension;
 
+// oh my fucking GODDDDDDD get me OUTTA here..
 ModCreditsPopup* ModCreditsPopup::create() {
     auto ret = new ModCreditsPopup();
     if (ret->init()) {
@@ -18,17 +18,12 @@ ModCreditsPopup* ModCreditsPopup::create() {
 }
 
 bool ModCreditsPopup::init() {
-    if (!FLAlertLayer::init(nullptr, "", "", "Back", "", 300.f, false, 240.f, 1.f)) return false;
+    // i take back everything this is so good MMMMM
+    if (!geode::Popup::init(400.f, 260.f, "square01_001.png")) return false;
 
-    CCScale9Sprite* background = typeinfo_cast<CCScale9Sprite*>(m_mainLayer->getChildByID("background"));
-    if (!background) return false;
-    background->setContentSize({ 400.f, 260.f });
-
-    m_button2->getParent()->setVisible(false);
-    m_button2->getParent()->setPositionX(3621.f); // move it away GET IT OUT OF HERE
-
-    m_button1->getParent()->setPositionX(142.f);
-    m_button1->getParent()->setPositionY(-58.f);
+    // flalertlayer origins:
+    // 84.5 is the x inset
+    // 30 is the y inset
 
     CCSprite* logoFullShadowSpr = CCSprite::createWithSpriteFrameName("logo-full.png"_spr);
     logoFullShadowSpr->setColor({0, 0, 0});
@@ -37,8 +32,8 @@ bool ModCreditsPopup::init() {
     logoFullShadowSpr->setZOrder(2);
     logoFullShadowSpr->setAnchorPoint({1.f, 1.f});
     logoFullShadowSpr->setPosition({
-        (background->getPositionX() + background->getContentWidth()/2.f) - 16.f,
-        (background->getPositionY() + background->getContentHeight()/2.f) - 24.f
+        (m_mainLayer->getPositionX() + m_mainLayer->getContentWidth()/2.f) - 16.f - 84.5f,
+        (m_mainLayer->getPositionY() + m_mainLayer->getContentHeight()/2.f) - 24.f - 30.f
     });
     logoFullShadowSpr->setScale(0.55f);
     m_mainLayer->addChild(logoFullShadowSpr);
@@ -47,8 +42,8 @@ bool ModCreditsPopup::init() {
     logoFullSpr->setZOrder(2);
     logoFullSpr->setAnchorPoint({1.f, 1.f});
     logoFullSpr->setPosition({
-        (background->getPositionX() + background->getContentWidth()/2.f) - 16.f,
-        (background->getPositionY() + background->getContentHeight()/2.f) - 20.f
+        (m_mainLayer->getPositionX() + m_mainLayer->getContentWidth()/2.f) - 16.f - 84.5f,
+        (m_mainLayer->getPositionY() + m_mainLayer->getContentHeight()/2.f) - 20.f - 30.f
     });
     logoFullSpr->setScale(0.55f);
     m_mainLayer->addChild(logoFullSpr);
@@ -58,11 +53,11 @@ bool ModCreditsPopup::init() {
     supportersPanel->setZOrder(2);
     supportersPanel->setAnchorPoint({0.f, 1.f});
     supportersPanel->setPosition({
-        (background->getPositionX() - background->getContentWidth()/2.f) + 16.f,
-        (background->getPositionY() + background->getContentHeight()/2.f) - 16.f,
+        (m_mainLayer->getPositionX() - m_mainLayer->getContentWidth()/2.f) + 16.f - 84.5f,
+        (m_mainLayer->getPositionY() + m_mainLayer->getContentHeight()/2.f) - 16.f - 30.f,
     });
     supportersPanel->setContentWidth(128.f);
-    supportersPanel->setContentHeight(background->getContentHeight() - 32.f);
+    supportersPanel->setContentHeight(m_mainLayer->getContentHeight() - 32.f);
     supportersPanel->setID("supporters-and-special-thanks-panel");
     m_mainLayer->addChild(supportersPanel);
 
@@ -136,7 +131,7 @@ bool ModCreditsPopup::init() {
     brontueByLbl->setMaxWidth(316.f);
     brontueByLbl->setPosition({
         logoFullSpr->getPositionX() - (logoFullSpr->getContentWidth()/2.f)*logoFullSpr->getScale(),
-        204.f
+        204.f - 30.f
     });
     brontueByLbl->setScale(0.7f);
     m_mainLayer->addChild(brontueByLbl);
@@ -146,7 +141,7 @@ bool ModCreditsPopup::init() {
     tyegurrShadowSpr->setScale(0.52f);
     tyegurrShadowSpr->setID("tyegurr-shadow");
     tyegurrShadowSpr->setZOrder(2);
-    tyegurrShadowSpr->setPosition({ 331.f, 38.f });
+    tyegurrShadowSpr->setPosition({ 246.5f, 8.f });
     tyegurrShadowSpr->setOpacity(100);
     tyegurrShadowSpr->setColor({0, 0, 0});
     m_mainLayer->addChild(tyegurrShadowSpr);
@@ -155,14 +150,14 @@ bool ModCreditsPopup::init() {
     tyegurrSpr->setScale(0.52f);
     tyegurrSpr->setZOrder(2);
     tyegurrSpr->setID("tyegurr");
-    tyegurrSpr->setPosition({ 327.f, 38.f });
+    tyegurrSpr->setPosition({ 242.5f, 8.f });
     m_mainLayer->addChild(tyegurrSpr);
 
     // socials
     CCMenu* socialsMenu = CCMenu::create();
     socialsMenu->setID("socials-menu");
     socialsMenu->setZOrder(2);
-    socialsMenu->setPosition({236.f, 44.f});
+    socialsMenu->setPosition({236.f - 84.5f, 44.f - 30.f});
     socialsMenu->setAnchorPoint({0.f, 0.f});
     socialsMenu->setLayout(
         geode::SimpleColumnLayout::create()
@@ -184,7 +179,7 @@ bool ModCreditsPopup::init() {
     socialsMenu->addChild(twitterBtn);
 
     CCSprite* patreonBtnSpr = CCSprite::createWithSpriteFrameName("patreon.png"_spr);
-    CCMenuItemSpriteExtra* patreonBtn = CCMenuItemSpriteExtra::create(patreonBtnSpr, this, nullptr);
+    CCMenuItemSpriteExtra* patreonBtn = CCMenuItemSpriteExtra::create(patreonBtnSpr, this, menu_selector(ModCreditsPopup::onPatreonBtn));
     patreonBtn->setID("patreon-btn");
     socialsMenu->addChild(patreonBtn);
 
@@ -196,14 +191,14 @@ bool ModCreditsPopup::init() {
     socialsMenu->updateLayout();
 
     // final message label
-    geode::Label* finalMsgLbl = geode::Label::create("Thanks for using my mods, means a lot.\nUh... Why not go create something with the tools I gave you, eh?\nBut seriously, thank you.", "chatFont.fnt");
+    geode::Label* finalMsgLbl = geode::Label::create("Thanks for using my mods, means a lot.\nUh... Why not go create something with the tools I gave you, eh?\nBut seriously, thank you.\n\nNow go! Go make something AWESOME!", "chatFont.fnt");
     finalMsgLbl->setOpacity(200);
     finalMsgLbl->setAnchorPoint({0.f, 0.f});
     finalMsgLbl->setBreakWords(true);
     finalMsgLbl->setScale(0.64f);
     finalMsgLbl->setID("final-message-one-last-thing");
-    finalMsgLbl->setMaxWidth(m_button1->getContentWidth() / finalMsgLbl->getScale());
-    finalMsgLbl->setPosition({386.f, 86.f});
+    finalMsgLbl->setMaxWidth(80.f / finalMsgLbl->getScale());
+    finalMsgLbl->setPosition({304.f, 15.f});
     finalMsgLbl->setZOrder(2);
     m_mainLayer->addChild(finalMsgLbl);
 
@@ -212,4 +207,7 @@ bool ModCreditsPopup::init() {
 
 void ModCreditsPopup::onKofiBtn(CCObject* sender) {
     geode::utils::web::openLinkInBrowser("https://ko-fi.com/tyegurr");
+}
+void ModCreditsPopup::onPatreonBtn(CCObject* sender) {
+    geode::utils::web::openLinkInBrowser("https://patreon.com/tyegurr");
 }

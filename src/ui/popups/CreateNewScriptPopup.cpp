@@ -9,7 +9,7 @@ void CreateNewScriptPopupDelegate::FLAlert_Clicked(FLAlertLayer* layer, bool btn
     auto popup = geode::cast::typeinfo_cast<CreateNewScriptPopup*>(layer);
     if (!popup) return;
 
-    //TODO: add a public method to ScriptsMenuPopup to add a new script entry
+    popup->m_srcPopup->addNewScriptEntry(popup->m_input->getString());
     //TODO: oh also ScriptsManager class
 }
 
