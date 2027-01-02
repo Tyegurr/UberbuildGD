@@ -7,6 +7,8 @@ using namespace cocos2d;
 namespace ub {
     // reject me once shame on me reject me twice.. crap.
     class ModCreditsPopup : public geode::Popup {
+    private:
+        CCNode* m_specialThanksListNode;
     public:
         static ModCreditsPopup* create();
 

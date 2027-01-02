@@ -6,6 +6,12 @@
 using namespace ub;
 using namespace geode::cast;
 
+const std::vector<std::string> kSpecialThanksTo = {
+    "Alphalaneous",
+    "StarryDawn72",
+    "nwo5"
+};
+
 // oh my fucking GODDDDDDD get me OUTTA here..
 ModCreditsPopup* ModCreditsPopup::create() {
     auto ret = new ModCreditsPopup();
@@ -103,6 +109,37 @@ bool ModCreditsPopup::init() {
     specialThanksLbl->setID("special-thanks-label");
     specialThanksLbl->setLimitLabelWidth(supportersPanel->getContentWidth() - 18.f);
     supportersPanel->addChild(specialThanksLbl);
+
+    CCSprite* specialThanksClippingSprite = CCSprite::create("square.png");
+    specialThanksClippingSprite->setBlendFunc({ GL_DST_COLOR, GL_ZERO});
+    specialThanksClippingSprite->setAnchorPoint({0.f, 0.f});
+    specialThanksClippingSprite->setScaleX(supportersPanel->getContentWidth()/specialThanksClippingSprite->getContentWidth());
+    specialThanksClippingSprite->setScaleY(((specialThanksPanelBg->getContentHeight() - 24.f))/specialThanksClippingSprite->getContentWidth());
+    supportersPanel->addChild(specialThanksClippingSprite);
+    CCClippingNode* specialThanksNamesClippingNode = CCClippingNode::create(specialThanksClippingSprite);
+    specialThanksNamesClippingNode->setID("special-thanks-panel-clipping-node");
+    specialThanksNamesClippingNode->setContentSize({ supportersPanel->getContentWidth(), specialThanksPanelBg->getContentHeight() - 24.f });
+    specialThanksNamesClippingNode->setAnchorPoint({0.f, 0.f});
+    supportersPanel->addChild(specialThanksNamesClippingNode);
+
+    m_specialThanksListNode = CCNode::create();
+    m_specialThanksListNode->setAnchorPoint({0.f, 1.f});
+    m_specialThanksListNode->setContentWidth(specialThanksNamesClippingNode->getContentWidth());
+    specialThanksNamesClippingNode->addChild(m_specialThanksListNode);
+
+    float specThxTrackedY = 0.f;
+    for (auto name : kSpecialThanksTo) {
+        geode::Label* nameLbl = geode::Label::create(name, "bigFont.fnt");
+        nameLbl->setAlignment(geode::Label::Alignment::Center);
+        nameLbl->setAnchorPoint({0.5f, 1.f});
+        nameLbl->setScale(0.42f);
+        nameLbl->setPosition({ m_specialThanksListNode->getContentWidth() / 2.f, specThxTrackedY });
+        //m_specialThanksListNode->setContentHeight(m_specialThanksListNode->getContentHeight() + nameLbl->getScaledContentHeight());
+        m_specialThanksListNode->addChild(nameLbl);
+        specThxTrackedY -= nameLbl->getScaledContentHeight();
+    }
+
+    m_specialThanksListNode->setPositionY(specialThanksNamesClippingNode->getContentHeight());
 
     CCSprite* separatorLineSupporters = CCSprite::createWithSpriteFrameName("edit_vLine_001.png");
     separatorLineSupporters->setPosition({

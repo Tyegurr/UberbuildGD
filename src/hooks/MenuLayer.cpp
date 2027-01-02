@@ -20,7 +20,6 @@ class $modify(MenulayerHooks, MenuLayer) {
         if (std::find(argsSplit.begin(), argsSplit.end(), "--tyegurr.uberbuild/edit-last-level-immediate") != argsSplit.end()) {
             if (!mod->hasSavedValue("last-edited-level-uid")) return true;
             unsigned int lastEditedLevelUid = mod->getSavedValue<unsigned int>("last-edited-level-uid");
-            log::debug("saved value has: {}", lastEditedLevelUid);
             queueInMainThread([lastEditedLevelUid]() {
                 GJGameLevel* lvl = nullptr;
                 for (GJGameLevel* lvlIter : LocalLevelManager::sharedState()->m_localLevels->asExt<GJGameLevel*>()) {

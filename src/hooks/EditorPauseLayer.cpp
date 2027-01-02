@@ -3,7 +3,11 @@
 #include <Geode/ui/NineSlice.hpp>
 #include <Geode/ui/Layout.hpp>
 #include <Geode/ui/Label.hpp>
+
+#include "../management/ScriptsManager.hpp"
 #include "../ui/popups/ScriptsMenuPopup.hpp"
+
+#include "../ui/components/AlertLayer.hpp"
 
 using namespace geode::prelude;
 

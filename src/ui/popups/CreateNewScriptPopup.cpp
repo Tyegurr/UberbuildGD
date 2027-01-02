@@ -1,17 +1,8 @@
 #include "CreateNewScriptPopup.hpp"
 #include "ScriptsMenuPopup.hpp"
+#include "../../management/ScriptsManager.hpp"
 
 using namespace ub;
-
-void CreateNewScriptPopupDelegate::FLAlert_Clicked(FLAlertLayer* layer, bool btn2) {
-    if (!btn2) return;
-
-    auto popup = geode::cast::typeinfo_cast<CreateNewScriptPopup*>(layer);
-    if (!popup) return;
-
-    popup->m_srcPopup->addNewScriptEntry(popup->m_input->getString());
-    //TODO: oh also ScriptsManager class
-}
 
 CreateNewScriptPopup* CreateNewScriptPopup::create(ScriptsMenuPopup* popup) {
     auto ret = new CreateNewScriptPopup();
@@ -23,17 +14,7 @@ CreateNewScriptPopup* CreateNewScriptPopup::create(ScriptsMenuPopup* popup) {
     return nullptr;
 }
 bool CreateNewScriptPopup::init(ScriptsMenuPopup* popup) {
-    if (!FLAlertLayer::init(
-        new CreateNewScriptPopupDelegate(),
-        "New Script",
-        "",
-        "Cancel",
-        "Create",
-        290.f,
-        false,
-        140.f,
-        1.f
-    )) return false;
+    if (!AlertLayer::init("New Script", "", 290.f, 140.f)) return false;
 
     m_srcPopup = popup;
 
@@ -48,5 +29,36 @@ bool CreateNewScriptPopup::init(ScriptsMenuPopup* popup) {
     m_input->setPositionY(3.f);
     inputMenu->addChild(m_input);
 
+    createNewButton("Cancel");
+    createNewButton("Create", [this](Button* sender){ onCreateBtn(sender); });
+
     return true;
+}
+
+void CreateNewScriptPopup::onCreateBtn(CCObject *sender) {
+    auto entryRes = man::ScriptsManager::get()->createNewScriptEntryFromName(m_input->getString());
+    if (entryRes.isErr()) {
+        auto err = entryRes.err();
+        if (!err.has_value()) {
+            geode::createQuickPopup("Error", "Unknown Error", "Cancel", "Try again", [this](FLAlertLayer*, bool btn2) {
+                if (!btn2) return;
+                CreateNewScriptPopup::create(m_srcPopup)->show();
+            });
+            return;
+        }
+
+        auto eVal = err.value();
+        if (eVal == man::ScriptsManager::CNSERR_NAME_TAKEN) {
+            geode::createQuickPopup(
+                "Error",
+                "Sorry, this name has already been used.",
+                "Cancel",
+                "Try again", [this](FLAlertLayer*, bool btn2) {
+                if (!btn2) return;
+                CreateNewScriptPopup::create(m_srcPopup)->show();
+            });
+            return;
+        }
+    }
+    m_srcPopup->addNewScriptEntry(entryRes.unwrap());
 }
